@@ -107,7 +107,6 @@ class CreateMatchScreenContentState extends State<CreateMatchScreenContent> {
   }
 
   Widget body() {
-    // TODO: Implement build
     return Scaffold(
       appBar: appBarWithBackBtn(context: context, title: 'Create Match'),
       body: SafeArea(

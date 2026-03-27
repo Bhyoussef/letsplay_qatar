@@ -10,6 +10,7 @@ use App\Http\Controllers\API\BookingController;
 use App\Http\Controllers\API\ChatController;
 use App\Http\Controllers\API\PaymentController;
 use App\Http\Controllers\API\SearchController;
+use App\Http\Controllers\API\NotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -62,6 +63,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('matches/details/{id}', [MatchController::class, 'show']);
     Route::post('matches/public', [MatchController::class, 'publicMatches']);
     Route::post('matches/create', [MatchController::class, 'store']);
+    Route::get('matches/create/settings/{sportId}', [MatchController::class, 'createSettings']);
+    Route::post('matches/available-playground', [MatchController::class, 'availablePlayground']);
     Route::post('matches/join', [MatchController::class, 'join']);
     Route::post('matches/invitation', [MatchController::class, 'invite']);
     Route::post('matches/invitation/cancel/{matchId}', [MatchController::class, 'cancelInvitation']);
@@ -89,4 +92,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('dibsy/pay', [PaymentController::class, 'pay']);
     Route::get('dibsy/customer/card', [PaymentController::class, 'getCards']);
     Route::post('dibsy/customer/card/delete', [PaymentController::class, 'deleteCard']);
+
+    // Notifications
+    Route::post('fcm-token', [NotificationController::class, 'storeToken']);
+    Route::delete('fcm-token', [NotificationController::class, 'removeToken']);
 });

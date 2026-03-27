@@ -15,7 +15,6 @@ class CoachingScreen extends StatefulWidget {
 class CoachingScreenState extends State<CoachingScreen> {
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement build
     return CoachingList(mockedList: mockedCoaching);
   }
 }

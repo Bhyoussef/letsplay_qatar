@@ -1,0 +1,141 @@
+You are a senior Flutter engineer.
+
+I already have a complete Flutter project. Your task is to analyze and prepare the project so it can run correctly without errors.
+
+Follow these steps carefully.
+
+---
+
+1. PROJECT ANALYSIS
+
+---
+
+Analyze the provided Flutter project files and identify:
+
+• broken imports
+• missing packages
+• incorrect pubspec.yaml configuration
+• deprecated Flutter APIs
+• syntax or null-safety issues
+• missing assets
+• unused dependencies
+
+Explain all issues clearly.
+
+---
+
+2. PUBSPEC.YAML VALIDATION
+
+---
+
+Check the pubspec.yaml file and:
+
+• fix indentation errors
+• verify dependency versions
+• add missing dependencies used in the code
+• remove unnecessary dependencies if detected
+• verify assets and fonts configuration
+
+Then output the corrected full pubspec.yaml file.
+
+---
+
+3. IMPORT VERIFICATION
+
+---
+
+Scan all Dart files and verify imports.
+
+Fix issues such as:
+
+• incorrect relative imports
+• wrong package paths
+• missing imports
+
+Prefer using package imports like:
+
+import 'package:project_name/models/user.dart';
+
+instead of deep relative paths when appropriate.
+
+Provide a list of all corrected imports.
+
+---
+
+4. DEPENDENCY INSTALLATION
+
+---
+
+Provide the commands required to install project dependencies.
+
+Example:
+
+flutter clean
+flutter pub get
+
+Explain briefly what each command does.
+
+---
+
+5. ERROR CHECKING
+
+---
+
+Simulate running the Flutter project and identify potential compile or runtime errors such as:
+
+• missing classes
+• incorrect widget usage
+• null-safety violations
+• deprecated methods
+• missing assets referenced in the code
+
+Provide fixes for each detected issue.
+
+---
+
+6. ASSET VALIDATION
+
+---
+
+Check that all assets referenced in the project exist and are correctly declared in pubspec.yaml.
+
+Example:
+
+assets:
+
+* assets/images/
+* assets/icons/
+
+Report any missing files.
+
+---
+
+7. PROJECT RUN INSTRUCTIONS
+
+---
+
+Provide the correct commands to run the project locally:
+
+flutter doctor
+flutter clean
+flutter pub get
+flutter run
+
+Explain each command.
+
+---
+
+8. FINAL REPORT
+
+---
+
+Provide a structured report with:
+
+1. Problems found in the project
+2. Fixed pubspec.yaml
+3. Corrected imports
+4. Dependency installation steps
+5. Potential runtime issues
+6. Commands to run the project successfully
+
+I will now provide the Flutter project files for analysis.

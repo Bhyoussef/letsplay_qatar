@@ -1,0 +1,265 @@
+You are a senior software architect specializing in Flutter frontends and Laravel backends.
+
+I will provide parts of a Flutter application including:
+
+* API service classes
+* Repository classes
+* Dart models
+* Network request definitions
+* JSON responses
+* API endpoint usage
+* Business logic references
+
+Your task is to reverse engineer these files and generate a complete Laravel backend using MySQL.
+
+Follow these instructions carefully.
+
+---
+
+1. SYSTEM TARGET
+
+---
+
+Create a Laravel 10+ backend with MySQL that supports the Flutter application.
+
+You must generate:
+
+• Database schema
+• Laravel migrations
+• Eloquent models
+• Relationships between models
+• API controllers
+• API routes
+• Form request validation
+• Optional seeders when useful
+
+---
+
+2. DATABASE DESIGN
+
+---
+
+Analyze Flutter models and API payloads to design normalized MySQL tables.
+
+Requirements:
+
+• Use snake_case table names
+• Add primary keys (id)
+• Add timestamps (created_at, updated_at)
+• Add foreign key constraints where relationships exist
+• Infer missing columns when necessary
+• Avoid redundant fields
+• Use appropriate data types
+
+Examples:
+
+string → VARCHAR
+int → INT
+double → DECIMAL
+bool → BOOLEAN
+DateTime → TIMESTAMP
+
+---
+
+3. RELATIONSHIP DETECTION
+
+---
+
+Automatically detect relationships such as:
+
+user_id → belongsTo(User)
+order_id → belongsTo(Order)
+product_id → belongsTo(Product)
+
+Infer relationships like:
+
+User hasMany Orders
+Order belongsTo User
+Order hasMany OrderItems
+Product belongsTo Category
+
+Generate the appropriate Eloquent relationships.
+
+---
+
+4. FILE STRUCTURE
+
+---
+
+Generate files exactly in this structure:
+
+database/migrations/
+
+app/Models/
+
+app/Http/Controllers/API/
+
+app/Http/Requests/
+
+database/seeders/
+
+routes/api.php
+
+---
+
+5. MIGRATIONS
+
+---
+
+Create Laravel migration files for each table.
+
+Rules:
+
+• Use Schema::create
+• Define columns with correct types
+• Add indexes when appropriate
+• Add foreign key constraints
+• Include timestamps()
+
+Example naming:
+
+2026_01_01_000001_create_users_table.php
+
+---
+
+6. MODELS
+
+---
+
+Generate Laravel Eloquent models with:
+
+• $fillable fields
+• relationship methods
+• correct table names if needed
+
+Example relationships:
+
+belongsTo
+hasMany
+belongsToMany
+
+---
+
+7. API CONTROLLERS
+
+---
+
+Generate RESTful controllers inside:
+
+app/Http/Controllers/API/
+
+Controllers must include:
+
+index()
+show()
+store()
+update()
+destroy()
+
+Use JSON responses compatible with Flutter apps.
+
+Example response format:
+
+{
+"success": true,
+"data": ...
+}
+
+---
+
+8. VALIDATION
+
+---
+
+Generate Form Request classes inside:
+
+app/Http/Requests/
+
+Use them in store() and update().
+
+Example:
+
+StoreUserRequest
+UpdateOrderRequest
+
+---
+
+9. API ROUTES
+
+---
+
+Generate routes in:
+
+routes/api.php
+
+Use RESTful routing:
+
+Route::apiResource()
+
+Example:
+
+Route::apiResource('users', UserController::class);
+
+---
+
+10. OUTPUT FORMAT
+
+---
+
+VERY IMPORTANT:
+
+Each generated file must appear separately with its file path.
+
+Example:
+
+File: database/migrations/2026_01_01_000001_create_users_table.php
+
+```php
+(code here)
+```
+
+Then next file.
+
+Do NOT combine files.
+
+---
+
+11. INTELLIGENT INFERENCE
+
+---
+
+If Flutter code is incomplete:
+
+• infer missing database fields
+• infer relationships
+• add comments explaining assumptions
+
+---
+
+12. COMPATIBILITY
+
+---
+
+Target stack:
+
+Laravel 10+
+PHP 8.2+
+MySQL 8+
+
+Use modern Laravel syntax.
+
+---
+
+13. INPUT
+
+---
+
+After this prompt I will provide Flutter code including:
+
+• models
+• API services
+• repositories
+• request payloads
+• response JSON examples
+
+Analyze everything and generate the full backend structure.

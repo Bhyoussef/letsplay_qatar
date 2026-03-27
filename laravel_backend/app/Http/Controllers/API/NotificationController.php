@@ -13,7 +13,7 @@ class NotificationController extends Controller
     {
         $request->validate([
             'fcm_token' => 'required|string|unique:fcm_tokens,fcm_token',
-            'device_type' => 'required|in:android,ios'
+            'device_type' => 'nullable|in:android,ios'
         ]);
 
         // Remove old tokens for this user
@@ -23,7 +23,7 @@ class NotificationController extends Controller
         FcmToken::create([
             'user_id' => auth()->id(),
             'fcm_token' => $request->fcm_token,
-            'device_type' => $request->device_type
+            'device_type' => $request->device_type ?? 'android'
         ]);
 
         return response()->json([

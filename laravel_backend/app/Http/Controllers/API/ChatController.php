@@ -14,6 +14,37 @@ use Illuminate\Http\Request;
 
 class ChatController extends Controller
 {
+    private function userIsRoomMember(int $roomId, int $userId): bool
+    {
+        return Room::whereKey($roomId)
+            ->whereHas('members', fn ($query) => $query->where('users.id', $userId))
+            ->exists();
+    }
+
+    private function userIsFriendRoomMember(int $roomId, int $userId): bool
+    {
+        return FriendRoom::whereKey($roomId)
+            ->where(fn ($query) => $query
+                ->where('user1_id', $userId)
+                ->orWhere('user2_id', $userId)
+            )
+            ->exists();
+    }
+
+    private function userCanAccessMatchRoom(int $roomId, int $userId): bool
+    {
+        if ($this->userIsRoomMember($roomId, $userId)) {
+            return true;
+        }
+
+        return GameMatch::where('room_id', $roomId)
+            ->where(function ($query) use ($userId) {
+                $query->where('creator_id', $userId)
+                    ->orWhereHas('participants', fn ($participants) => $participants->where('user_id', $userId));
+            })
+            ->exists();
+    }
+
     // ─── Match Chat Rooms ─────────────────────────────────────────────
 
     public function matchRooms(Request $request): JsonResponse
@@ -27,12 +58,18 @@ class ChatController extends Controller
         return response()->json($rooms);
     }
 
-    public function matchRoomMessages(int $matchId): JsonResponse
+    public function matchRoomMessages(int $matchOrRoomId): JsonResponse
     {
-        $match = GameMatch::findOrFail($matchId);
+        $match = GameMatch::where('id', $matchOrRoomId)
+            ->orWhere('room_id', $matchOrRoomId)
+            ->firstOrFail();
+        $userId = (int) auth()->id();
 
         if (! $match->room_id) {
             return response()->json([]);
+        }
+        if (! $this->userCanAccessMatchRoom((int) $match->room_id, $userId)) {
+            return response()->json(['message' => 'Forbidden'], 403);
         }
 
         $messages = RoomMessage::where('room_id', $match->room_id)
@@ -56,10 +93,15 @@ class ChatController extends Controller
             'message' => 'required|string|max:2000',
             'room_id' => 'required|exists:rooms,id',
         ]);
+        $userId = (int) auth()->id();
+
+        if (! $this->userCanAccessMatchRoom((int) $request->room_id, $userId)) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
 
         RoomMessage::create([
             'room_id' => $request->room_id,
-            'user_id' => auth()->id(),
+            'user_id' => $userId,
             'message' => $request->message,
         ]);
 
@@ -71,7 +113,8 @@ class ChatController extends Controller
     public function joinRoom(Request $request, int $roomId): JsonResponse
     {
         $room = Room::findOrFail($roomId);
-        $room->members()->syncWithoutDetaching([auth()->id()]);
+        $userId = (int) auth()->id();
+        $room->members()->syncWithoutDetaching([$userId]);
 
         return response()->json(['success' => true, 'message' => 'Joined room']);
     }
@@ -79,7 +122,8 @@ class ChatController extends Controller
     public function leaveRoom(Request $request, int $roomId): JsonResponse
     {
         $room = Room::findOrFail($roomId);
-        $room->members()->detach(auth()->id());
+        $userId = (int) auth()->id();
+        $room->members()->detach($userId);
 
         return response()->json(['success' => true, 'message' => 'Left room']);
     }
@@ -105,6 +149,12 @@ class ChatController extends Controller
 
     public function friendRoomMessages(int $roomId): JsonResponse
     {
+        $userId = (int) auth()->id();
+
+        if (! $this->userIsFriendRoomMember($roomId, $userId)) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
+
         $messages = FriendMessage::where('room_id', $roomId)
             ->with('sender')
             ->orderBy('created_at')
@@ -126,10 +176,15 @@ class ChatController extends Controller
             'message' => 'required|string|max:2000',
             'room_id' => 'required|exists:friend_rooms,id',
         ]);
+        $userId = (int) auth()->id();
+
+        if (! $this->userIsFriendRoomMember((int) $request->room_id, $userId)) {
+            return response()->json(['message' => 'Forbidden'], 403);
+        }
 
         FriendMessage::create([
             'room_id' => $request->room_id,
-            'user_id' => auth()->id(),
+            'user_id' => $userId,
             'message' => $request->message,
         ]);
 

@@ -37,10 +37,11 @@ class PlaygroundDetailScreen extends StatelessWidget {
 
 class PlaygroundDetailsContent extends StatelessWidget {
   final PublicPrivateType playgroundType;
+  final bool showDateFilterBar;
 
   final Completer<GoogleMapController> _controller = Completer();
 
-  PlaygroundDetailsContent({super.key, required this.playgroundType});
+  PlaygroundDetailsContent({super.key, required this.playgroundType, this.showDateFilterBar = false});
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<PlaygroundDetailsCubit, PlaygroundDetailsState>(
@@ -155,7 +156,7 @@ class PlaygroundDetailsContent extends StatelessWidget {
                       const SizedBox(
                         height: 27,
                       ),
-                      if (false)
+                      if (showDateFilterBar)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           height: 50,

@@ -39,8 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class HomeScreenContent extends StatelessWidget {
+  final bool showLetsPlayAllButton;
   const HomeScreenContent({
     super.key,
+    this.showLetsPlayAllButton = false,
   });
 
   @override
@@ -150,7 +152,7 @@ class HomeScreenContent extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text('Let’s Play', style: AppStyles.mont19BoldBlack),
-                          if (false)
+                          if (showLetsPlayAllButton)
                             TextButton(
                               onPressed: () {
                                 ///

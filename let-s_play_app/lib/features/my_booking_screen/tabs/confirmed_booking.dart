@@ -15,7 +15,6 @@ class ConfirmedBooking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement build
     return BlocBuilder<ConfirmedBookingCubit, ConfirmedBookingState>(
         builder: (context, state) {
       if (state.mainStatus == MainStatus.loaded) {

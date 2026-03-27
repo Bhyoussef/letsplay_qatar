@@ -13,7 +13,8 @@ import 'cubit/private_matches_cubit.dart';
 
 class PrivateMatches extends StatelessWidget {
   final SportCategoryModel sport;
-  const PrivateMatches({super.key, required this.sport});
+  final bool showDateFilterBar;
+  const PrivateMatches({super.key, required this.sport, this.showDateFilterBar = false});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +26,7 @@ class PrivateMatches extends StatelessWidget {
             height: 2,
             color: Colors.white,
           ),
-          if (false)
+          if (showDateFilterBar)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               height: 50,

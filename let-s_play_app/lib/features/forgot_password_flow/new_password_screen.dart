@@ -22,7 +22,6 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement build
     return Scaffold(
       backgroundColor: Colors.white,
       body: Padding(

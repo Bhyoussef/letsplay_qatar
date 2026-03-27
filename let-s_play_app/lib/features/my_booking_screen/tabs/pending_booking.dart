@@ -16,7 +16,6 @@ class PendingBooking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement build
     return BlocBuilder<PendingBookingCubit, PendingBookingState>(
         builder: (context, state) {
           if (state.mainStatus == MainStatus.loaded) {

@@ -6,11 +6,11 @@ import '../../common/constants/assets_images.dart';
 
 class CoachingList extends StatelessWidget {
   final List<CoachingModel> mockedList;
-  const CoachingList({super.key, required this.mockedList});
+  final bool showDateFilterBar;
+  const CoachingList({super.key, required this.mockedList, this.showDateFilterBar = false});
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Implement build
     return Scaffold(
       backgroundColor: AppColors.backGrey,
       body: Column(
@@ -19,7 +19,7 @@ class CoachingList extends StatelessWidget {
             height: 2,
             color: Colors.white,
           ),
-          if (false)
+          if (showDateFilterBar)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               height: 50,

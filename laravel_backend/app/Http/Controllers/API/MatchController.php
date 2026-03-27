@@ -4,6 +4,9 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateMatchRequest;
+use App\Models\Category;
+use App\Models\CategoryDuration;
+use App\Models\CategoryPlayerCount;
 use App\Models\GameMatch;
 use App\Models\MatchInvitation;
 use App\Models\MatchParticipant;
@@ -11,11 +14,64 @@ use App\Models\MatchScore;
 use App\Models\Room;
 use App\Models\Team;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MatchController extends Controller
 {
+    public function createSettings(int $sportId): JsonResponse
+    {
+        $category = Category::with(['durations', 'playerCounts'])->findOrFail($sportId);
+
+        return response()->json([
+            'id' => $category->id,
+            'ar_name' => $category->ar_name,
+            'en_name' => $category->en_name,
+            'icon' => $category->icon,
+            'status' => $category->status,
+            'created_at' => optional($category->created_at)?->toISOString(),
+            'updated_at' => optional($category->updated_at)?->toISOString(),
+            'number_players' => $category->playerCounts->map(fn (CategoryPlayerCount $count) => [
+                'id' => $count->id,
+                'category_id' => $count->category_id,
+                'players_count' => $count->players_count,
+            ])->values(),
+            'durations' => $category->durations->map(fn (CategoryDuration $duration) => [
+                'id' => $duration->id,
+                'category_id' => $duration->category_id,
+                'duration' => $duration->duration,
+            ])->values(),
+        ]);
+    }
+
+    public function availablePlayground(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'playground_id' => 'required|exists:playgrounds,id',
+            'duration_id' => 'required|exists:category_durations,id',
+            'start_at' => 'required|date',
+        ]);
+
+        $duration = CategoryDuration::findOrFail($validated['duration_id']);
+        $startAt = Carbon::parse($validated['start_at']);
+        $endAt = (clone $startAt)->addMinutes($duration->duration);
+
+        $hasOverlap = GameMatch::where('playground_id', $validated['playground_id'])
+            ->whereIn('status', ['pending', 'active'])
+            ->where(function ($query) use ($startAt, $endAt) {
+                $query->whereBetween('start_at', [$startAt, $endAt])
+                    ->orWhereBetween('end_at', [$startAt, $endAt])
+                    ->orWhere(function ($nested) use ($startAt, $endAt) {
+                        $nested->where('start_at', '<=', $startAt)
+                            ->where('end_at', '>=', $endAt);
+                    });
+            })
+            ->exists();
+
+        return response()->json(['playground' => ! $hasOverlap]);
+    }
+
     public function show(int $id): JsonResponse
     {
         $match = GameMatch::with([
@@ -43,9 +99,9 @@ class MatchController extends Controller
         $page = $request->query('page', 1);
 
         $matches = GameMatch::with(['playground', 'category', 'duration', 'playerCount', 'teams.participants.user', 'room'])
-            ->where('type', 'public')
-            ->where('status', 'pending')
-            ->where('start_at', '>', now())
+            ->where('matches.type', 'public')
+            ->where('matches.status', 'pending')
+            ->where('matches.start_at', '>', now())
             ->selectRaw('matches.*, 
                 (6371 * acos(cos(radians(?)) * cos(radians(playgrounds.latitude)) * cos(radians(playgrounds.longitude) - radians(?)) + sin(radians(?)) * sin(radians(playgrounds.latitude)))) AS distance',
                 [$request->latitude, $request->longitude, $request->latitude]
@@ -64,11 +120,17 @@ class MatchController extends Controller
 
     public function store(CreateMatchRequest $request): JsonResponse
     {
+        $validated = $request->validated();
+        $duration = CategoryDuration::findOrFail($validated['category_duration_id']);
+        $startAt = Carbon::parse($validated['start_at']);
+        $endAt = (clone $startAt)->addMinutes($duration->duration);
+
         $room  = Room::create();
         $match = GameMatch::create([
-            ...$request->validated(),
+            ...$validated,
             'creator_id' => auth()->id(),
             'room_id'    => $room->id,
+            'end_at'     => $endAt,
         ]);
 
         // Create Team A and Team B
@@ -84,7 +146,12 @@ class MatchController extends Controller
             'confirmed' => true,
         ]);
 
-        return response()->json(['success' => true, 'match' => $match->load(['teams', 'room'])], 201);
+        return response()->json([
+            'success' => true,
+            'match' => $match->load(['teams', 'room']),
+            'matchId' => $match->id,
+            'toBePaid' => (float) $match->price,
+        ], 201);
     }
 
     public function join(Request $request): JsonResponse
